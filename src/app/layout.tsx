@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "LIMS PT Indo Tekhnoplus",
-  description: "Sistem Otomatisasi Laboratorium Kalibrasi ISO/IEC 17025",
+  description: "Sistem Otomatisasi Laboratorium Kalibrasi",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
