@@ -41,7 +41,7 @@ export default function Home() {
 
   const fetchQueue = async () => {
     try {
-      const res = await fetch("http://localhost:8000/api/v1/lab-queue");
+      const res = await fetch("/api/v1/lab-queue");
       const data = await res.json();
       setQueue(data.queue || []);
     } catch (err) {
@@ -88,7 +88,7 @@ export default function Home() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("http://localhost:8000/api/v1/register-uut", {
+      const res = await fetch("/api/v1/register-uut", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -118,7 +118,7 @@ export default function Home() {
     if (!selectedUut) return;
 
     try {
-      const res = await fetch("http://localhost:8000/api/v1/calibrate/anemometer", {
+      const res = await fetch("/api/v1/calibrate/anemometer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -142,7 +142,7 @@ export default function Home() {
   // Pengesahan Sertifikat (Manajer Teknis)
   const handleApprove = async (uutId: string) => {
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/approve-certificate/${uutId}`, {
+      const res = await fetch(`/api/v1/approve-certificate/${uutId}`, {
         method: "POST",
       });
       if (res.ok) {
