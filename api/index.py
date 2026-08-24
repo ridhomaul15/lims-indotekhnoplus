@@ -21,12 +21,12 @@ app.add_middleware(
 def read_root():
     return {"message": "API LIMS PT Indo Tekhnoplus Aktif"}
 
-@app.get("/api/v1/lab-queue")
+@app.get("/v1/lab-queue")
 def get_queue(db: Session = Depends(database.get_db)):
     uuts = db.query(models.UUT).all()
     return {"queue": uuts}
 
-@app.post("/api/v1/register-uut")
+@app.post("/v1/register-uut")
 def register_uut(payload: dict, db: Session = Depends(database.get_db)):
     # Buat ID unik alat
     count = db.query(models.UUT).count() + 1
