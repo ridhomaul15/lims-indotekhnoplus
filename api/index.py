@@ -1,37 +1,22 @@
 from fastapi import FastAPI, Depends, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-import database, models
+import models
+import database
 
-# Otomatis membuat tabel 'uuts' di Supabase Cloud saat server menyala
-models.Base.metadata.create_all(bind=database.engine)
+app = FastAPI()
 
-app = FastAPI(title="LIMS PT Indo Tekhnoplus API")
-
-# Mengizinkan akses dari Frontend Next.js
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.get("/")
-def read_root():
-    return {"message": "API LIMS PT Indo Tekhnoplus Aktif"}
-
-@app.get("/v1/lab-queue")
+# 1. Ambil Semua Antrean Alat
+@app.get("/api/v1/lab-queue")
 def get_queue(db: Session = Depends(database.get_db)):
     uuts = db.query(models.UUT).all()
     return {"queue": uuts}
 
-@app.post("/v1/register-uut")
+# 2. Tambah / Registrasi Alat Baru (Admin)
+@app.post("/api/v1/register-uut")
 def register_uut(payload: dict, db: Session = Depends(database.get_db)):
-    # Buat ID unik alat
     count = db.query(models.UUT).count() + 1
     new_id = f"UUT-2026-{count:03d}"
-    
+
     new_uut = models.UUT(
         uut_id=new_id,
         customer_name=payload.get("customer_name"),
@@ -45,3 +30,32 @@ def register_uut(payload: dict, db: Session = Depends(database.get_db)):
     db.commit()
     db.refresh(new_uut)
     return {"message": "Alat berhasil didaftarkan", "data": new_uut}
+
+# 3. Input Data Pengukuran Kalibrasi (Teknisi)
+@app.post("/api/v1/calibrate/anemometer")
+def calibrate_anemometer(payload: dict, db: Session = Depends(database.get_db)):
+    uut_id = payload.get("uut_id")
+    uut = db.query(models.UUT).filter(models.UUT.uut_id == uut_id).first()
+    
+    if not uut:
+        raise HTTPException(status_code=404, detail="Alat tidak ditemukan")
+        
+    # Ubah status alat menjadi CALIBRATED
+    uut.status = "CALIBRATED"
+    db.commit()
+    db.refresh(uut)
+    return {"message": "Data kalibrasi berhasil disimpan", "data": uut}
+
+# 4. Pengesahan Sertifikat Kalibrasi (Manajer Teknis)
+@app.post("/api/v1/approve-certificate/{uut_id}")
+def approve_certificate(uut_id: str, db: Session = Depends(database.get_db)):
+    uut = db.query(models.UUT).filter(models.UUT.uut_id == uut_id).first()
+    
+    if not uut:
+        raise HTTPException(status_code=404, detail="Alat tidak ditemukan")
+        
+    # Ubah status alat menjadi APPROVED
+    uut.status = "APPROVED"
+    db.commit()
+    db.refresh(uut)
+    return {"message": "Sertifikat resmi disahkan", "data": uut}
